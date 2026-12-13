@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Search</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: #101820;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  color: #00d9ff;
+  font-size: 25px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aaa;
+  font-size: 15px;
+  margin-bottom: 25px;
+}
+
+.search-box {
+  background: #263e52;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  font-size: 19px;
+  border: 2px solid #00d9ff;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  outline: none;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 12px;
+  background: #087e9c;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+button:focus {
+  outline: 3px solid white;
+}
+
+#results {
+  margin-top: 22px;
+  background: white;
+  color: #111;
+  padding: 12px;
+  border-radius: 10px;
+  min-height: 100px;
+}
+
+.gsc-control-cse {
+  padding: 5px !important;
+  border: none !important;
+  background: white !important;
+}
+
+.gsc-result {
+  font-size: 16px !important;
+}
+
+.gsc-webResult .gsc-result {
+  border-bottom: 1px solid #ddd !important;
+}
+
+.back {
+  background: #263e52;
+}
+
+footer {
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  margin-top: 25px;
+}
+</style>
+
+<script async
+src="https://cse.google.com/cse.js?cx=d708018b967fa46f9">
+</script>
+</head>
+
+<body>
+
+<header>GOOGLE SEARCH</header>
+
+<div class="subtitle">
+Search the Web
+</div>
+
+<div class="search-box">
+  <div class="gcse-search"></div>
+</div>
+
+<div id="results"></div>
+
+<button class="back" onclick="history.back()">
+BACK
+</button>
+
+<footer>
+Presented by Ria ❤️
+</footer>
+
+</body>
+</html>
