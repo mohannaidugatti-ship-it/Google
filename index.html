@@ -7,7 +7,9 @@
 <title>Google Search</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+ box-sizing:border-box;
+}
 body{
  margin:0;
  padding:15px;
@@ -15,25 +17,16 @@ body{
  color:white;
  font-family:Arial,sans-serif;
 }
-h1{
- text-align:center;
- color:#00d9ff;
- font-size:27px;
- margin:35px 0 10px;
-}
-.sub{
- text-align:center;
- color:#aaa;
- margin-bottom:30px;
-}
 input{
  width:100%;
  padding:17px 12px;
+ margin-top:35px;
  border:2px solid #00d9ff;
  border-radius:9px;
  font-size:19px;
  background:white;
  color:#111;
+ outline:none;
 }
 button{
  width:100%;
@@ -46,47 +39,35 @@ button{
  font-size:20px;
  font-weight:bold;
 }
-.info{
- text-align:center;
- color:#aaa;
- font-size:14px;
- margin-top:25px;
- line-height:1.8;
+button:active{
+ background:#00566d;
 }
-footer{
- text-align:center;
- color:#888;
- margin-top:40px;
- font-size:13px;
+.clear{
+ background:#263e52;
+ border:1px solid #00d9ff;
 }
 </style>
 </head>
 
 <body>
 
-<h1>GOOGLE SEARCH</h1>
-<div class="sub">Private Search</div>
-
 <form onsubmit="searchGoogle(event)">
- <input
-  id="query"
-  type="text"
-  placeholder="Type your search..."
-  autocomplete="off"
-  autocapitalize="off"
-  spellcheck="false"
-  required
- >
- <button type="submit">SEARCH</button>
+
+<input
+ id="query"
+ type="text"
+ placeholder="Search..."
+ autocomplete="off"
+ autocapitalize="off"
+ spellcheck="false"
+ required
+>
+
+<button type="submit">SEARCH</button>
+
 </form>
 
-<div class="info">
- Search History: OFF<br>
- Safe Search: OFF<br>
- Location Permission: NOT REQUESTED
-</div>
-
-<footer>Presented by Ria ❤️</footer>
+<button class="clear" onclick="clearSearch()">CLEAR</button>
 
 <script>
 function searchGoogle(event){
@@ -102,6 +83,11 @@ function searchGoogle(event){
  "&safe=off&pws=0";
 
  window.location.href=url;
+}
+
+function clearSearch(){
+ document.getElementById("query").value="";
+ document.getElementById("query").focus();
 }
 </script>
 
