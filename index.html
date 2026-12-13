@@ -7,269 +7,152 @@
 <title>Google Search</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 14px;
-  background: #101820;
-  color: white;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:15px;
+  background:#101820;
+  color:white;
+  font-family:Arial,sans-serif;
 }
-
-header {
-  text-align: center;
-  color: #00d9ff;
-  font-size: 26px;
-  font-weight: bold;
-  margin: 20px 0 8px;
+h1{
+  text-align:center;
+  color:#00d9ff;
+  font-size:27px;
+  margin:25px 0 8px;
 }
-
-.subtitle {
-  text-align: center;
-  color: #aaa;
-  font-size: 15px;
-  margin-bottom: 25px;
+.sub{
+  text-align:center;
+  color:#aaa;
+  margin-bottom:25px;
 }
-
-.search-area {
-  background: #263e52;
-  padding: 14px;
-  border-radius: 12px;
+input{
+  width:100%;
+  padding:17px 12px;
+  border:2px solid #00d9ff;
+  border-radius:9px;
+  font-size:19px;
+  background:white;
+  color:#111;
 }
-
-input {
-  width: 100%;
-  padding: 16px;
-  border: 2px solid #00d9ff;
-  border-radius: 8px;
-  font-size: 19px;
-  background: white;
-  color: #111;
-  outline: none;
+button{
+  width:100%;
+  padding:16px;
+  margin-top:12px;
+  border:0;
+  border-radius:9px;
+  background:#087e9c;
+  color:white;
+  font-size:19px;
+  font-weight:bold;
 }
-
-button {
-  width: 100%;
-  padding: 15px;
-  margin-top: 12px;
-  border: none;
-  border-radius: 8px;
-  background: #087e9c;
-  color: white;
-  font-size: 19px;
-  font-weight: bold;
-  cursor: pointer;
+.clear{
+  background:#263e52;
+  border:1px solid #00d9ff;
 }
-
-button:focus, input:focus {
-  outline: 3px solid #00d9ff;
+h3{
+  color:#00d9ff;
+  margin-top:25px;
 }
-
-.clear {
-  background: #263e52;
-  border: 1px solid #00d9ff;
+.item{
+  background:#263e52;
+  padding:14px;
+  margin:8px 0;
+  border-radius:8px;
+  font-size:17px;
 }
-
-.section-title {
-  color: #00d9ff;
-  font-size: 17px;
-  margin: 22px 0 10px;
-}
-
-#history {
-  color: #ddd;
-  font-size: 16px;
-}
-
-.history-item {
-  background: #263e52;
-  padding: 12px;
-  margin: 7px 0;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-#resultsBox {
-  display: none;
-  margin-top: 20px;
-  padding: 10px;
-  background: white;
-  color: #111;
-  border-radius: 10px;
-  min-height: 60px;
-  overflow: hidden;
-}
-
-.gsc-control-cse {
-  background: white !important;
-  border: none !important;
-  padding: 5px !important;
-}
-
-.gsc-result {
-  font-size: 16px !important;
-}
-
-.gsc-webResult .gsc-result {
-  border-bottom: 1px solid #ddd !important;
-}
-
-footer {
-  text-align: center;
-  color: #888;
-  font-size: 13px;
-  margin: 25px 0 12px;
+footer{
+  text-align:center;
+  color:#888;
+  margin-top:30px;
+  font-size:13px;
 }
 </style>
-
-<script>
-let cseReady = false;
-let pendingQuery = "";
-
-window.__gcse = {
-  callback: function() {
-    cseReady = true;
-
-    if (pendingQuery) {
-      runGoogleSearch(pendingQuery);
-    }
-  }
-};
-</script>
-
-<script async
-src="https://cse.google.com/cse.js?cx=d708018b967fa46f9">
-</script>
 </head>
 
 <body>
 
-<header>GOOGLE SEARCH</header>
+<h1>GOOGLE SEARCH</h1>
+<div class="sub">Search the Web</div>
 
-<div class="subtitle">Search the Web</div>
+<input
+ id="query"
+ type="text"
+ placeholder="Type your search..."
+ onkeydown="if(event.key==='Enter') searchGoogle()"
+>
 
-<div class="search-area">
-  <input
-    type="text"
-    id="searchInput"
-    placeholder="Type what you want to search..."
-    onkeydown="if(event.key==='Enter') searchNow()"
-  >
+<button onclick="searchGoogle()">SEARCH</button>
 
-  <button onclick="searchNow()">SEARCH</button>
-</div>
-
-<div class="section-title">SEARCH HISTORY</div>
-
+<h3>SEARCH HISTORY</h3>
 <div id="history"></div>
 
 <button class="clear" onclick="clearHistory()">
 CLEAR HISTORY
 </button>
 
-<div id="resultsBox">
-  <div class="gcse-searchresults-only" data-gname="results"></div>
-</div>
-
-<button class="clear" onclick="goBack()">BACK</button>
-
 <footer>Presented by Ria ❤️</footer>
 
 <script>
-let searchHistory = [];
+let historyList=[];
 
-try {
-  searchHistory = JSON.parse(
-    localStorage.getItem("google_search_history") || "[]"
-  );
-} catch(e) {
-  searchHistory = [];
+try{
+ historyList=JSON.parse(
+ localStorage.getItem("googleHistory")||"[]"
+ );
+}catch(e){historyList=[];}
+
+function showHistory(){
+ const box=document.getElementById("history");
+ box.innerHTML="";
+
+ if(historyList.length===0){
+  box.textContent="No search history";
+  return;
+ }
+
+ historyList.forEach(function(q){
+  const div=document.createElement("div");
+  div.className="item";
+  div.textContent=q;
+  div.onclick=function(){
+   document.getElementById("query").value=q;
+   searchGoogle();
+  };
+  box.appendChild(div);
+ });
 }
 
-function showHistory() {
-  const box = document.getElementById("history");
+function searchGoogle(){
+ const q=document.getElementById("query").value.trim();
 
-  if (!searchHistory.length) {
-    box.innerHTML = "<div>No search history</div>";
-    return;
-  }
+ if(!q){
+  alert("Please enter search text");
+  return;
+ }
 
-  box.innerHTML = "";
+ historyList=historyList.filter(
+  x=>x.toLowerCase()!==q.toLowerCase()
+ );
+ historyList.unshift(q);
+ historyList=historyList.slice(0,15);
 
-  searchHistory.forEach(function(item) {
-    const div = document.createElement("div");
-    div.className = "history-item";
-    div.textContent = item;
+ localStorage.setItem(
+  "googleHistory",
+  JSON.stringify(historyList)
+ );
 
-    div.onclick = function() {
-      document.getElementById("searchInput").value = item;
-      searchNow();
-    };
+ showHistory();
 
-    box.appendChild(div);
-  });
+ window.location.href=
+ "https://www.google.com/search?q="+encodeURIComponent(q);
 }
 
-function searchNow() {
-  const query = document.getElementById("searchInput")
-    .value.trim();
-
-  if (!query) {
-    alert("Please enter something to search.");
-    return;
-  }
-
-  pendingQuery = query;
-
-  searchHistory = searchHistory.filter(
-    item => item.toLowerCase() !== query.toLowerCase()
-  );
-
-  searchHistory.unshift(query);
-  searchHistory = searchHistory.slice(0, 15);
-
-  localStorage.setItem(
-    "google_search_history",
-    JSON.stringify(searchHistory)
-  );
-
-  showHistory();
-
-  document.getElementById("resultsBox").style.display = "block";
-
-  if (cseReady) {
-    runGoogleSearch(query);
-  }
-}
-
-function runGoogleSearch(query) {
-  try {
-    const element =
-      google.search.cse.element.getElement("results");
-
-    if (element) {
-      element.execute(query);
-    }
-  } catch(e) {
-    alert("Search is loading. Please try again.");
-  }
-}
-
-function clearHistory() {
-  if (!confirm("Clear all search history?")) return;
-
-  searchHistory = [];
-
-  localStorage.removeItem("google_search_history");
-
-  showHistory();
-}
-
-function goBack() {
-  document.getElementById("resultsBox").style.display = "none";
-  document.getElementById("searchInput").value = "";
-  pendingQuery = "";
+function clearHistory(){
+ if(!confirm("Clear all search history?"))return;
+ historyList=[];
+ localStorage.removeItem("googleHistory");
+ showHistory();
 }
 
 showHistory();
