@@ -7,13 +7,11 @@
 <title>Google Search</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  padding: 15px;
+  padding: 14px;
   background: #101820;
   color: white;
   font-family: Arial, sans-serif;
@@ -22,9 +20,9 @@ body {
 header {
   text-align: center;
   color: #00d9ff;
-  font-size: 25px;
+  font-size: 26px;
   font-weight: bold;
-  margin: 20px 0;
+  margin: 20px 0 8px;
 }
 
 .subtitle {
@@ -34,19 +32,19 @@ header {
   margin-bottom: 25px;
 }
 
-.search-box {
+.search-area {
   background: #263e52;
-  padding: 15px;
+  padding: 14px;
   border-radius: 12px;
 }
 
 input {
   width: 100%;
-  padding: 15px;
-  font-size: 19px;
+  padding: 16px;
   border: 2px solid #00d9ff;
   border-radius: 8px;
-  background: #fff;
+  font-size: 19px;
+  background: white;
   color: #111;
   outline: none;
 }
@@ -55,31 +53,58 @@ button {
   width: 100%;
   padding: 15px;
   margin-top: 12px;
-  background: #087e9c;
-  color: white;
   border: none;
   border-radius: 8px;
+  background: #087e9c;
+  color: white;
   font-size: 19px;
   font-weight: bold;
+  cursor: pointer;
 }
 
-button:focus {
-  outline: 3px solid white;
+button:focus, input:focus {
+  outline: 3px solid #00d9ff;
 }
 
-#results {
-  margin-top: 22px;
+.clear {
+  background: #263e52;
+  border: 1px solid #00d9ff;
+}
+
+.section-title {
+  color: #00d9ff;
+  font-size: 17px;
+  margin: 22px 0 10px;
+}
+
+#history {
+  color: #ddd;
+  font-size: 16px;
+}
+
+.history-item {
+  background: #263e52;
+  padding: 12px;
+  margin: 7px 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+#resultsBox {
+  display: none;
+  margin-top: 20px;
+  padding: 10px;
   background: white;
   color: #111;
-  padding: 12px;
   border-radius: 10px;
-  min-height: 100px;
+  min-height: 60px;
+  overflow: hidden;
 }
 
 .gsc-control-cse {
-  padding: 5px !important;
-  border: none !important;
   background: white !important;
+  border: none !important;
+  padding: 5px !important;
 }
 
 .gsc-result {
@@ -90,17 +115,28 @@ button:focus {
   border-bottom: 1px solid #ddd !important;
 }
 
-.back {
-  background: #263e52;
-}
-
 footer {
   text-align: center;
   color: #888;
   font-size: 13px;
-  margin-top: 25px;
+  margin: 25px 0 12px;
 }
 </style>
+
+<script>
+let cseReady = false;
+let pendingQuery = "";
+
+window.__gcse = {
+  callback: function() {
+    cseReady = true;
+
+    if (pendingQuery) {
+      runGoogleSearch(pendingQuery);
+    }
+  }
+};
+</script>
 
 <script async
 src="https://cse.google.com/cse.js?cx=d708018b967fa46f9">
@@ -111,23 +147,133 @@ src="https://cse.google.com/cse.js?cx=d708018b967fa46f9">
 
 <header>GOOGLE SEARCH</header>
 
-<div class="subtitle">
-Search the Web
+<div class="subtitle">Search the Web</div>
+
+<div class="search-area">
+  <input
+    type="text"
+    id="searchInput"
+    placeholder="Type what you want to search..."
+    onkeydown="if(event.key==='Enter') searchNow()"
+  >
+
+  <button onclick="searchNow()">SEARCH</button>
 </div>
 
-<div class="search-box">
-  <div class="gcse-search"></div>
-</div>
+<div class="section-title">SEARCH HISTORY</div>
 
-<div id="results"></div>
+<div id="history"></div>
 
-<button class="back" onclick="history.back()">
-BACK
+<button class="clear" onclick="clearHistory()">
+CLEAR HISTORY
 </button>
 
-<footer>
-Presented by Ria ❤️
-</footer>
+<div id="resultsBox">
+  <div class="gcse-searchresults-only" data-gname="results"></div>
+</div>
+
+<button class="clear" onclick="goBack()">BACK</button>
+
+<footer>Presented by Ria ❤️</footer>
+
+<script>
+let searchHistory = [];
+
+try {
+  searchHistory = JSON.parse(
+    localStorage.getItem("google_search_history") || "[]"
+  );
+} catch(e) {
+  searchHistory = [];
+}
+
+function showHistory() {
+  const box = document.getElementById("history");
+
+  if (!searchHistory.length) {
+    box.innerHTML = "<div>No search history</div>";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  searchHistory.forEach(function(item) {
+    const div = document.createElement("div");
+    div.className = "history-item";
+    div.textContent = item;
+
+    div.onclick = function() {
+      document.getElementById("searchInput").value = item;
+      searchNow();
+    };
+
+    box.appendChild(div);
+  });
+}
+
+function searchNow() {
+  const query = document.getElementById("searchInput")
+    .value.trim();
+
+  if (!query) {
+    alert("Please enter something to search.");
+    return;
+  }
+
+  pendingQuery = query;
+
+  searchHistory = searchHistory.filter(
+    item => item.toLowerCase() !== query.toLowerCase()
+  );
+
+  searchHistory.unshift(query);
+  searchHistory = searchHistory.slice(0, 15);
+
+  localStorage.setItem(
+    "google_search_history",
+    JSON.stringify(searchHistory)
+  );
+
+  showHistory();
+
+  document.getElementById("resultsBox").style.display = "block";
+
+  if (cseReady) {
+    runGoogleSearch(query);
+  }
+}
+
+function runGoogleSearch(query) {
+  try {
+    const element =
+      google.search.cse.element.getElement("results");
+
+    if (element) {
+      element.execute(query);
+    }
+  } catch(e) {
+    alert("Search is loading. Please try again.");
+  }
+}
+
+function clearHistory() {
+  if (!confirm("Clear all search history?")) return;
+
+  searchHistory = [];
+
+  localStorage.removeItem("google_search_history");
+
+  showHistory();
+}
+
+function goBack() {
+  document.getElementById("resultsBox").style.display = "none";
+  document.getElementById("searchInput").value = "";
+  pendingQuery = "";
+}
+
+showHistory();
+</script>
 
 </body>
 </html>
