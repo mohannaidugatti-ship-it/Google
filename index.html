@@ -9,63 +9,55 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  padding:15px;
-  background:#101820;
-  color:white;
-  font-family:Arial,sans-serif;
+ margin:0;
+ padding:15px;
+ background:#101820;
+ color:white;
+ font-family:Arial,sans-serif;
 }
 h1{
-  text-align:center;
-  color:#00d9ff;
-  font-size:27px;
-  margin:25px 0 8px;
+ text-align:center;
+ color:#00d9ff;
+ font-size:27px;
+ margin:35px 0 10px;
 }
 .sub{
-  text-align:center;
-  color:#aaa;
-  margin-bottom:25px;
+ text-align:center;
+ color:#aaa;
+ margin-bottom:30px;
 }
 input{
-  width:100%;
-  padding:17px 12px;
-  border:2px solid #00d9ff;
-  border-radius:9px;
-  font-size:19px;
-  background:white;
-  color:#111;
+ width:100%;
+ padding:17px 12px;
+ border:2px solid #00d9ff;
+ border-radius:9px;
+ font-size:19px;
+ background:white;
+ color:#111;
 }
 button{
-  width:100%;
-  padding:16px;
-  margin-top:12px;
-  border:0;
-  border-radius:9px;
-  background:#087e9c;
-  color:white;
-  font-size:19px;
-  font-weight:bold;
+ width:100%;
+ padding:17px;
+ margin-top:15px;
+ border:0;
+ border-radius:9px;
+ background:#087e9c;
+ color:white;
+ font-size:20px;
+ font-weight:bold;
 }
-.clear{
-  background:#263e52;
-  border:1px solid #00d9ff;
-}
-h3{
-  color:#00d9ff;
-  margin-top:25px;
-}
-.item{
-  background:#263e52;
-  padding:14px;
-  margin:8px 0;
-  border-radius:8px;
-  font-size:17px;
+.info{
+ text-align:center;
+ color:#aaa;
+ font-size:14px;
+ margin-top:25px;
+ line-height:1.8;
 }
 footer{
-  text-align:center;
-  color:#888;
-  margin-top:30px;
-  font-size:13px;
+ text-align:center;
+ color:#888;
+ margin-top:40px;
+ font-size:13px;
 }
 </style>
 </head>
@@ -73,89 +65,44 @@ footer{
 <body>
 
 <h1>GOOGLE SEARCH</h1>
-<div class="sub">Search the Web</div>
+<div class="sub">Private Search</div>
 
-<input
- id="query"
- type="text"
- placeholder="Type your search..."
- onkeydown="if(event.key==='Enter') searchGoogle()"
->
+<form onsubmit="searchGoogle(event)">
+ <input
+  id="query"
+  type="text"
+  placeholder="Type your search..."
+  autocomplete="off"
+  autocapitalize="off"
+  spellcheck="false"
+  required
+ >
+ <button type="submit">SEARCH</button>
+</form>
 
-<button onclick="searchGoogle()">SEARCH</button>
-
-<h3>SEARCH HISTORY</h3>
-<div id="history"></div>
-
-<button class="clear" onclick="clearHistory()">
-CLEAR HISTORY
-</button>
+<div class="info">
+ Search History: OFF<br>
+ Safe Search: OFF<br>
+ Location Permission: NOT REQUESTED
+</div>
 
 <footer>Presented by Ria ❤️</footer>
 
 <script>
-let historyList=[];
+function searchGoogle(event){
+ event.preventDefault();
 
-try{
- historyList=JSON.parse(
- localStorage.getItem("googleHistory")||"[]"
- );
-}catch(e){historyList=[];}
-
-function showHistory(){
- const box=document.getElementById("history");
- box.innerHTML="";
-
- if(historyList.length===0){
-  box.textContent="No search history";
-  return;
- }
-
- historyList.forEach(function(q){
-  const div=document.createElement("div");
-  div.className="item";
-  div.textContent=q;
-  div.onclick=function(){
-   document.getElementById("query").value=q;
-   searchGoogle();
-  };
-  box.appendChild(div);
- });
-}
-
-function searchGoogle(){
  const q=document.getElementById("query").value.trim();
 
- if(!q){
-  alert("Please enter search text");
-  return;
- }
+ if(!q)return;
 
- historyList=historyList.filter(
-  x=>x.toLowerCase()!==q.toLowerCase()
- );
- historyList.unshift(q);
- historyList=historyList.slice(0,15);
+ const url=
+ "https://www.google.com/search?q="+
+ encodeURIComponent(q)+
+ "&safe=off&pws=0";
 
- localStorage.setItem(
-  "googleHistory",
-  JSON.stringify(historyList)
- );
-
- showHistory();
-
- window.location.href=
- "https://www.google.com/search?q="+encodeURIComponent(q);
+ window.location.href=url;
 }
-
-function clearHistory(){
- if(!confirm("Clear all search history?"))return;
- historyList=[];
- localStorage.removeItem("googleHistory");
- showHistory();
-}
-
-showHistory();
 </script>
 
 </body>
